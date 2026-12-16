@@ -49,9 +49,8 @@ function App() {
           </div>
 
           <div className="cg-profile">
-            <div className="cg-avatar">Code_Gaurd_AI_Team</div>
-            <div>
-              <span>Project Members</span>
+            <div className="cg-avatar">CG
+              <strong>CodeGuard AI Team</strong><span>Project Members</span>
             </div>
           </div>
         </div>
@@ -66,7 +65,7 @@ function App() {
           <div className="cg-top-right">
             <span className="cg-status-dot"></span>
             System Ready
-            <div className="cg-top-avatar">AJ</div>
+            <div className="cg-top-avatar">T4</div>
           </div>
         </header>
 
