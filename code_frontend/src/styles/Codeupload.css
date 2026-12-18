@@ -1,0 +1,21 @@
+.code-upload {
+  background-color: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
+  padding: 20px;
+}
+
+.code-upload h3 {
+  color: #333333;
+  font-size: 18px;
+  margin-top: 0;
+}
+
+.code-upload input {
+  margin: 12px 0;
+}
+
+.code-upload p {
+  color: #777777;
+  font-size: 13px;
+}

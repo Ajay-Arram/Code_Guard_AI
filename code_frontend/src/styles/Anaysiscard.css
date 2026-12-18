@@ -1,0 +1,25 @@
+.analysis-card {
+  background-color: #ffffff;
+  border: 1px solid #eeeeee;
+  border-radius: 8px;
+  padding: 20px;
+  box-sizing: border-box;
+}
+
+.analysis-card h3 {
+  font-size: 15px;
+  color: #555555;
+  margin: 0 0 12px;
+}
+
+.analysis-card h2 {
+  font-size: 26px;
+  color: #2563eb;
+  margin: 0 0 8px;
+}
+
+.analysis-card p {
+  font-size: 13px;
+  color: #777777;
+  margin: 0;
+}
