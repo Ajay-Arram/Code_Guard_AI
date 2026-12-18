@@ -1,0 +1,14 @@
+.cg-button {
+  background-color: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cg-button:hover {
+  opacity: 0.9;
+}
