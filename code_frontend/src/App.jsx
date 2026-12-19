@@ -2,200 +2,300 @@
 import { useState } from "react";
 import "./App.css";
 
-function App() {
-  const [activePage, setActivePage] = useState("Dashboard");
+const API_URL = "http://127.0.0.1:8000/api/analyze/";
 
-  const menuItems = [
-    { name: "Dashboard", icon: "⌂" },
-    { name: "Code Analysis", icon: "⌘" },
-    { name: "Upload Code", icon: "↑" },
-    { name: "Analysis History", icon: "◷" },
-    { name: "Reports", icon: "▤" },
-  ];
+function App() {
+  const [activePage, setActivePage] = useState("Overview");
+  const [file, setFile] = useState(null);
+  const [language, setLanguage] = useState("python");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [result, setResult] = useState(null);
+  const [history, setHistory] = useState([]);
+
+  const menuItems = ["Overview", "Programs", "Evidence", "Activity"];
+
+  async function handleAnalyze() {
+    if (!file) {
+      setError("Please select a source code file first.");
+      return;
+    }
+
+    setLoading(true);
+    setError("");
+    setResult(null);
+
+    try {
+      const code = await file.text();
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          code: code,
+          language: language,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || "Analysis failed.");
+      }
+
+      setResult(data.data);
+
+      setHistory((previous) => [
+        {
+          id: Date.now(),
+          filename: file.name,
+          language: language,
+          issues: data.data.summary?.total_issues ?? 0,
+          status: "Completed",
+        },
+        ...previous,
+      ]);
+    } catch (err) {
+      setError(err.message || "Unable to connect to backend.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  const totalIssues = result?.summary?.total_issues ?? 0;
 
   return (
-    <div className="cg-app">
-      <aside className="cg-sidebar">
-        <div className="cg-brand">
-          <div className="cg-brand-icon">CG</div>
-          <div>
-            <h2>CodeGuard AI</h2>
-            <span>CODE INTELLIGENCE</span>
-          </div>
-        </div>
+    <div className="app">
 
-        <div className="cg-menu-label">WORKSPACE</div>
+      {/* LEFT SIDEBAR */}
+      <aside className="sidebar">
+        <div className="brand">CodeGuard AI</div>
 
-        <nav className="cg-nav">
+        <p className="menu-label">WORKSPACE</p>
+
+        <nav>
           {menuItems.map((item) => (
             <button
-              key={item.name}
-              className={`cg-nav-item ${
-                activePage === item.name ? "active" : ""
-              }`}
-              onClick={() => setActivePage(item.name)}
+              key={item}
+              className={activePage === item ? "nav-item active" : "nav-item"}
+              onClick={() => setActivePage(item)}
             >
-              <span className="cg-nav-icon">{item.icon}</span>
-              {item.name}
+              {item}
             </button>
           ))}
         </nav>
 
-        <div className="cg-sidebar-bottom">
-          <div className="cg-security-card">
-            <span className="cg-security-icon">🛡️</span>
+        <div className="sidebar-bottom">
+          <div className="security-card">
             <h3>Secure Code</h3>
-            <p>Analyze your code and improve its quality.</p>
+            <p>Analyze your code and improve software quality.</p>
           </div>
-
-          <div className="cg-profile">
-            <div className="cg-avatar">CG
-              <strong>CodeGuard AI Team</strong><span>Project Members</span>
-            </div>
-          </div>
+          <p className="team-name">CodeGuard AI Team</p>
         </div>
       </aside>
 
-      <main className="cg-main">
-        <header className="cg-topbar">
+      {/* MAIN CONTENT */}
+      <main className="main-content">
+
+        {/* TOP NAVBAR */}
+        <header className="topbar">
           <div>
-            <span className="cg-breadcrumb">Workspace /</span>
+            <span className="muted">Workspace / </span>
             <strong>{activePage}</strong>
           </div>
-          <div className="cg-top-right">
-            <span className="cg-status-dot"></span>
-            System Ready
-            <div className="cg-top-avatar">T4</div>
-          </div>
+          <span className="system-status">● System Ready</span>
         </header>
 
-        <section className="cg-content">
-          <div className="cg-welcome">
-            <div>
-              <span className="cg-eyebrow">INTELLIGENT CODE ANALYSIS</span>
-              <h1>
-                {activePage === "Dashboard"
-                  ? "Welcome to CodeGuard AI"
-                  : activePage}
-              </h1>
+        <div className="dashboard">
+
+          {/* OVERVIEW */}
+          <section className="overview">
+            <div className="overview-text">
+              <p className="eyebrow">INTELLIGENT CODE ANALYSIS</p>
+              <h1>Code Quality<br />Overview</h1>
               <p>
-                {activePage === "Dashboard"
-                  ? "Analyze code, identify potential bugs, and improve software security."
-                  : `Your ${activePage.toLowerCase()} workspace. More features are coming soon.`}
+                Identify bugs, security vulnerabilities and
+                code quality issues with CodeGuard AI.
               </p>
-            </div>
 
-            <button
-              className="cg-primary-button"
-              onClick={() => setActivePage("Upload Code")}
-            >
-              <span>＋</span> Analyze New Code
-            </button>
-          </div>
-
-          <div className="cg-stats">
-            <div className="cg-stat-card">
-              <div className="cg-stat-top">
-                <span>Total Analyses</span>
-                <span className="cg-stat-icon blue">⌘</span>
-              </div>
-              <h2>0</h2>
-              <p>Analysis sessions</p>
-            </div>
-
-            <div className="cg-stat-card">
-              <div className="cg-stat-top">
-                <span>Issues Detected</span>
-                <span className="cg-stat-icon orange">⚠</span>
-              </div>
-              <h2>0</h2>
-              <p>Potential code issues</p>
-            </div>
-
-            <div className="cg-stat-card">
-              <div className="cg-stat-top">
-                <span>Security Issues</span>
-                <span className="cg-stat-icon red">🛡</span>
-              </div>
-              <h2>0</h2>
-              <p>Potential vulnerabilities</p>
-            </div>
-
-            <div className="cg-stat-card">
-              <div className="cg-stat-top">
-                <span>Files Analyzed</span>
-                <span className="cg-stat-icon green">▤</span>
-              </div>
-              <h2>0</h2>
-              <p>Source code files</p>
-            </div>
-          </div>
-
-          <div className="cg-section-grid">
-            <div className="cg-panel cg-quick-panel">
-              <div className="cg-panel-heading">
-                <div>
-                  <h2>Start Code Analysis</h2>
-                  <p>Choose how you want to analyze your code.</p>
-                </div>
-                <span className="cg-heading-icon">⌘</span>
-              </div>
-
-              <div className="cg-upload-area">
-                <div className="cg-upload-icon">↑</div>
-                <h3>Upload your source code</h3>
-                <p>
-                  Submit your code file to detect potential bugs,
-                  quality issues and security vulnerabilities.
-                </p>
-                <button
-                  className="cg-outline-button"
-                  onClick={() => setActivePage("Upload Code")}
-                >
-                  Go to Code Upload
-                </button>
-              </div>
-            </div>
-
-            <div className="cg-panel cg-tools-panel">
-              <h2>Supported Languages</h2>
-              <p>Available analysis languages</p>
-
-              <div className="cg-language-list">
-                <div><span className="cg-language-icon python">Py</span><strong>Python</strong><span>PY</span></div>
-                <div><span className="cg-language-icon javascript">JS</span><strong>JavaScript</strong><span>JS</span></div>
-                <div><span className="cg-language-icon java">Ja</span><strong>Java</strong><span>JAVA</span></div>
-                <div><span className="cg-language-icon c">C</span><strong>C</strong><span>C</span></div>
-                <div><span className="cg-language-icon cpp">C++</span><strong>C++</strong><span>CPP</span></div>
-              </div>
-            </div>
-          </div>
-
-          <div className="cg-panel cg-activity-panel">
-            <div className="cg-panel-heading">
-              <div>
-                <h2>Recent Analysis</h2>
-                <p>Your latest code analysis activity will appear here.</p>
-              </div>
               <button
-                className="cg-text-button"
-                onClick={() => setActivePage("Analysis History")}
+                className="primary-button"
+                onClick={() => setActivePage("Programs")}
               >
-                View History →
+                Analyze New Code
               </button>
             </div>
 
-            <div className="cg-empty-state">
-              <div className="cg-empty-icon">⌕</div>
-              <h3>No analysis yet</h3>
-              <p>Upload your first code file to get started.</p>
+            <div className="analysis-circle">
+              <div className="circle">
+                <strong>{totalIssues}</strong>
+                <span>Issues found</span>
+              </div>
             </div>
-          </div>
 
-          <footer className="cg-footer">
+            <div className="overview-metrics">
+              <div>
+                <span>Files analyzed</span>
+                <strong>{history.length}</strong>
+              </div>
+              <div>
+                <span>Issues detected</span>
+                <strong>{totalIssues}</strong>
+              </div>
+              <div>
+                <span>Analysis status</span>
+                <strong>{result ? "Completed" : "Ready"}</strong>
+              </div>
+            </div>
+          </section>
+
+          {/* PROGRAMS / UPLOAD */}
+          {activePage === "Programs" && (
+            <section className="panel upload-panel">
+              <h2>Analyze Your Code</h2>
+              <p>Select a programming language and upload your source file.</p>
+
+              <label htmlFor="language">Programming language</label>
+              <select
+                id="language"
+                value={language}
+                onChange={(event) => setLanguage(event.target.value)}
+              >
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="java">Java</option>
+                <option value="c">C</option>
+                <option value="cpp">C++</option>
+              </select>
+
+              <label htmlFor="source-file">Source code file</label>
+              <input
+                id="source-file"
+                type="file"
+                accept=".py,.js,.java,.c,.cpp"
+                onChange={(event) => {
+                  setFile(event.target.files[0] || null);
+                  setError("");
+                  setResult(null);
+                }}
+              />
+
+              {file && <p>Selected file: {file.name}</p>}
+
+              <button
+                className="primary-button"
+                onClick={handleAnalyze}
+                disabled={loading}
+              >
+                {loading ? "Analyzing..." : "Start Analysis"}
+              </button>
+
+              {error && <p className="error-message">{error}</p>}
+            </section>
+          )}
+
+          {/* ANALYSIS RESULT */}
+          {result && (
+            <section className="panel">
+              <h2>Analysis Results</h2>
+              <p>
+                Language: {result.language} | Status: {result.status}
+              </p>
+              <h3>{totalIssues} issues detected</h3>
+
+              {result.issues?.length > 0 ? (
+                <div className="table-wrapper">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Tool</th>
+                        <th>Type</th>
+                        <th>Severity</th>
+                        <th>Message</th>
+                        <th>Line</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {result.issues.map((issue, index) => (
+                        <tr key={index}>
+                          <td>{issue.tool}</td>
+                          <td>{issue.type}</td>
+                          <td>{issue.severity}</td>
+                          <td>{issue.message}</td>
+                          <td>{issue.line ?? "-"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p>No issues were detected.</p>
+              )}
+            </section>
+          )}
+
+          {/* EVIDENCE */}
+          <section className="panel evidence-panel">
+            <div className="section-heading">
+              <div>
+                <h2>Evidence Inbox</h2>
+                <p>Recent code analysis results</p>
+              </div>
+            </div>
+
+            {history.length === 0 ? (
+              <p className="empty-message">
+                No analysis yet. Upload your first code file.
+              </p>
+            ) : (
+              <div className="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>File</th>
+                      <th>Language</th>
+                      <th>Issues</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {history.map((item) => (
+                      <tr key={item.id}>
+                        <td>{item.filename}</td>
+                        <td>{item.language}</td>
+                        <td>{item.issues}</td>
+                        <td><span className="status">{item.status}</span></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          {/* ACTIVITY */}
+          <section className="panel activity-panel">
+            <h2>Activity</h2>
+            <div className="activity-item">
+              <strong>Code analysis</strong>
+              <p>
+                {result
+                  ? "Your latest analysis has completed."
+                  : "Your analysis activity will appear here."}
+              </p>
+            </div>
+
+            <h3>Supported Languages</h3>
+            <p>Python · JavaScript · Java · C · C++</p>
+          </section>
+
+          <footer>
             CodeGuard AI · Intelligent Code Quality & Bug Detection Platform
           </footer>
-        </section>
+
+        </div>
       </main>
     </div>
   );
