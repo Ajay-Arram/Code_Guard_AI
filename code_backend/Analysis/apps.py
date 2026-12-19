@@ -1,5 +1,6 @@
 from django.apps import AppConfig
 
 
-class CodeConfig(AppConfig):
-    name = 'Code'
+class AnalysisConfig(AppConfig):
+    default_auto_field = 'django.db.models.BigAutoField'
+    name = 'Analysis'
