@@ -165,6 +165,9 @@ Install dependencies:
 
 ```bash
 pip install django djangorestframework django-cors-headers pylint bandit
+
+or 
+pip install -r requirements.txt
 ```
 
 Apply database migrations:
