@@ -5,6 +5,9 @@ from rest_framework import status
 from rest_framework.status import *
 from .services.python_analyzer import analyze_python_code
 from google import genai
+from django.conf import settings
+from .serializer import LLMSerializer
+
 
 @api_view(['POST'])
 def analyze_code(request):
@@ -89,11 +92,34 @@ def analyze_code(request):
         )
 
 
+def getresponse(client,prompt):
+    num=4
+    for i in range(num):
+        try:
+            response=client.models.generate_content(
+                model="gemini-3.5-flash",
+                contents=prompt
+            )
+            return response.text
+        except Exception as error:
+            exp_message=str(error)
+            if "503" in exp_message:
+                import time
+                time.sleep(2)
+            if i==num-1:
+                raise
+
+
 @api_view(['GET','POST'])
 def chatwithLLM(request):
     if request.method=='GET':
         return Response(status=HTTP_200_OK)
     if request.method=='POST':
-        genai.Client(
-            api_key=""
+        client=genai.Client(
+            api_key=settings.GEMINI_API_KEY
         )
+        s_obj=LLMSerializer(data=request.data)
+        if s_obj.is_valid()==False:
+            raise Response(status=HTTP_400_BAD_REQUEST)
+        txt=getresponse(client,s_obj.validated_data['prompt'])
+        return Response({"message":txt},status=HTTP_200_OK)
