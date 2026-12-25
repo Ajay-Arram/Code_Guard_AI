@@ -2,9 +2,9 @@
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework import status
-
+from rest_framework.status import *
 from .services.python_analyzer import analyze_python_code
-
+from google import genai
 
 @api_view(['POST'])
 def analyze_code(request):
@@ -86,4 +86,14 @@ def analyze_code(request):
                 "message": str(error)
             },
             status=status.HTTP_500_INTERNAL_SERVER_ERROR
+        )
+
+
+@api_view(['GET','POST'])
+def chatwithLLM(request):
+    if request.method=='GET':
+        return Response(status=HTTP_200_OK)
+    if request.method=='POST':
+        genai.Client(
+            api_key=""
         )
