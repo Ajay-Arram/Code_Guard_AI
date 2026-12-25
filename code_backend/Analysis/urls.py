@@ -3,4 +3,5 @@ from . import views
 
 urlpatterns = [
     path('analyze/', views.analyze_code, name='analyze-code'),
+    path('chat/',views.chatwithLLM),
 ]
